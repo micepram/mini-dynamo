@@ -17,7 +17,7 @@ public class MembershipConfig {
             throw new IllegalStateException("minidynamo.node-id is required");
         }
         int port = server.getPort() == null ? 8080 : server.getPort();
-        Node self = new Node(props.nodeId(), port);
+        Node self = new Node(props.effectiveHost(), port);
         List<Node> seeds = props.seeds().stream().map(Node::parse).toList();
         // Incarnation is boot wall-clock time: a fresh value each restart lets a recovered node
         // override the stale DEAD entry its peers still hold. (Failure timing only — never record LWW.)

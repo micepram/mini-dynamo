@@ -1,0 +1,14 @@
+{
+  "phase": "optimized",
+  "timestamp": "2026-12-26T11:01:42Z",
+  "gitCommit": "ea695f3",
+  "cpu": "Apple M3",
+  "cpuCores": 8,
+  "ramBytes": 8589934592,
+  "os": "Darwin 27.3.0 arm64",
+  "javaVersion": "openjdk version 21.0.8 2025-07-15 LTS",
+  "nodeJvmFlags": "-Xms256m -Xmx512m",
+  "warmupSec": 4,
+  "durationSec": 10,
+  "keyspace": 2000
+}

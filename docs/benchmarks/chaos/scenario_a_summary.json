@@ -1,0 +1,322 @@
+{
+  "scenario" : "A_single_node_kill_hinted_handoff",
+  "timestamp" : "2026-12-26T11:15:28.876232Z",
+  "clusterNodes" : 5,
+  "n" : 3,
+  "r" : 2,
+  "w" : 2,
+  "downWindowAvailabilityPct" : 100.0,
+  "overallAvailabilityPct" : 100.0,
+  "downOkOps" : 6395,
+  "downFailedOps" : 0,
+  "peakPendingHints" : 149,
+  "hintsStoredTotal" : 1676,
+  "hintsDeliveredTotal" : 157,
+  "hintDrainTimeMs" : 1013,
+  "ackedKeysVerified" : 250,
+  "lostAckedKeys" : 0,
+  "replicaConvergencePct" : 100.0,
+  "convergedKeys" : 250,
+  "divergedKeys" : 0,
+  "timeline" : [ {
+    "sec" : 1,
+    "phase" : "steady",
+    "okOps" : 428,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 6.575,
+    "p99Ms" : 29.919,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 2,
+    "phase" : "steady",
+    "okOps" : 481,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 5.851,
+    "p99Ms" : 12.447,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 3,
+    "phase" : "steady",
+    "okOps" : 440,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 5.879,
+    "p99Ms" : 68.991,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 4,
+    "phase" : "steady",
+    "okOps" : 488,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 4.579,
+    "p99Ms" : 12.015,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 5,
+    "phase" : "steady",
+    "okOps" : 496,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 4.311,
+    "p99Ms" : 7.155,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 6,
+    "phase" : "node2_down",
+    "okOps" : 576,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.797,
+    "p99Ms" : 8.383,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 7,
+    "phase" : "node2_down",
+    "okOps" : 512,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.695,
+    "p99Ms" : 12.695,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 8,
+    "phase" : "node2_down",
+    "okOps" : 515,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.355,
+    "p99Ms" : 15.111,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 9,
+    "phase" : "node2_down",
+    "okOps" : 528,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.201,
+    "p99Ms" : 5.803,
+    "pendingHints" : 4,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 10,
+    "phase" : "node2_down",
+    "okOps" : 528,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.219,
+    "p99Ms" : 8.463,
+    "pendingHints" : 93,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 11,
+    "phase" : "node2_down",
+    "okOps" : 512,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.335,
+    "p99Ms" : 6.155,
+    "pendingHints" : 128,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 12,
+    "phase" : "node2_down",
+    "okOps" : 528,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.091,
+    "p99Ms" : 6.811,
+    "pendingHints" : 141,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 13,
+    "phase" : "node2_down",
+    "okOps" : 536,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.037,
+    "p99Ms" : 8.911,
+    "pendingHints" : 147,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 14,
+    "phase" : "node2_down",
+    "okOps" : 528,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.315,
+    "p99Ms" : 6.131,
+    "pendingHints" : 149,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 15,
+    "phase" : "node2_down",
+    "okOps" : 528,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.029,
+    "p99Ms" : 6.895,
+    "pendingHints" : 149,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 16,
+    "phase" : "node2_down",
+    "okOps" : 560,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.239,
+    "p99Ms" : 3.637,
+    "pendingHints" : 149,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 17,
+    "phase" : "node2_down",
+    "okOps" : 552,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.455,
+    "p99Ms" : 5.531,
+    "pendingHints" : 149,
+    "aliveNodesAvg" : 4.0
+  }, {
+    "sec" : 18,
+    "phase" : "recovery",
+    "okOps" : 1828,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 3.671,
+    "p99Ms" : 16.591,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 19,
+    "phase" : "recovery",
+    "okOps" : 552,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.463,
+    "p99Ms" : 4.315,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 20,
+    "phase" : "recovery",
+    "okOps" : 568,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.271,
+    "p99Ms" : 5.863,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 21,
+    "phase" : "recovery",
+    "okOps" : 584,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.023,
+    "p99Ms" : 8.327,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 22,
+    "phase" : "recovery",
+    "okOps" : 568,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.101,
+    "p99Ms" : 3.755,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 23,
+    "phase" : "recovery",
+    "okOps" : 576,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 1.839,
+    "p99Ms" : 3.681,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 24,
+    "phase" : "recovery",
+    "okOps" : 568,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 1.956,
+    "p99Ms" : 4.591,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 25,
+    "phase" : "recovery",
+    "okOps" : 560,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.083,
+    "p99Ms" : 4.379,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 26,
+    "phase" : "recovery",
+    "okOps" : 573,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 1.844,
+    "p99Ms" : 10.367,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 27,
+    "phase" : "recovery",
+    "okOps" : 568,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 1.977,
+    "p99Ms" : 5.551,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 28,
+    "phase" : "recovery",
+    "okOps" : 560,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.069,
+    "p99Ms" : 4.603,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 29,
+    "phase" : "recovery",
+    "okOps" : 568,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 1.905,
+    "p99Ms" : 4.911,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  }, {
+    "sec" : 30,
+    "phase" : "recovery",
+    "okOps" : 568,
+    "http503" : 0,
+    "errors" : 0,
+    "p50Ms" : 2.159,
+    "p99Ms" : 10.575,
+    "pendingHints" : 0,
+    "aliveNodesAvg" : 5.0
+  } ]
+}

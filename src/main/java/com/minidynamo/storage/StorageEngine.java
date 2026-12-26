@@ -31,4 +31,14 @@ public interface StorageEngine {
      * the write path, where a delete is a tombstone {@link Record}.
      */
     void remove(String key);
+
+    /** Fast approximate or exact key count (avoids full scan for gauges). */
+    default long keyCount() {
+        return entries().size();
+    }
+
+    /** Optional engine-specific telemetry (e.g., RocksDB memtable/SST sizes). */
+    default Map<String, Object> stats() {
+        return Map.of();
+    }
 }

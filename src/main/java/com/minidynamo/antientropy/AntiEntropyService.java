@@ -2,6 +2,7 @@ package com.minidynamo.antientropy;
 
 import com.minidynamo.config.MiniDynamoProperties;
 import com.minidynamo.membership.ClusterMembership;
+import com.minidynamo.metrics.DynamoMetrics;
 import com.minidynamo.replication.InternalTransport;
 import com.minidynamo.replication.LocalReplica;
 import com.minidynamo.ring.HashRing;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -47,6 +49,7 @@ public class AntiEntropyService {
     private final AntiEntropyTransport digestTransport;
     private final InternalTransport transport;
     private final int n;
+    private final DynamoMetrics metrics;
 
     public AntiEntropyService(
             StorageEngine storage,
@@ -55,23 +58,41 @@ public class AntiEntropyService {
             AntiEntropyTransport digestTransport,
             InternalTransport transport,
             MiniDynamoProperties props) {
+        this(storage, membership, local, digestTransport, transport, props, DynamoMetrics.noop());
+    }
+
+    @Autowired
+    public AntiEntropyService(
+            StorageEngine storage,
+            ClusterMembership membership,
+            LocalReplica local,
+            AntiEntropyTransport digestTransport,
+            InternalTransport transport,
+            MiniDynamoProperties props,
+            DynamoMetrics metrics) {
         this.storage = storage;
         this.membership = membership;
         this.local = local;
         this.digestTransport = digestTransport;
         this.transport = transport;
         this.n = props.n();
+        this.metrics = metrics;
     }
 
-    @Scheduled(fixedDelayString = "${minidynamo.gossip-interval-ms:1000}")
+    @Scheduled(fixedDelayString = "${minidynamo.anti-entropy-interval-ms:${minidynamo.gossip-interval-ms:1000}}")
     public void reconcile() {
         Node self = membership.self();
-        for (Node peer : membership.table().nodes()) {
-            if (peer.equals(self) || !membership.isAvailable(peer)) {
-                continue;
-            }
+        List<Node> peers = membership.table().nodes().stream()
+                .filter(peer -> !peer.equals(self) && membership.isAvailable(peer))
+                .toList();
+        if (peers.isEmpty()) {
+            return;
+        }
+        // Snapshot storage once per round instead of performing a full DB scan per peer.
+        Map<String, Record> snapshot = storage.entries();
+        for (Node peer : peers) {
             try {
-                syncWith(peer);
+                syncWith(peer, snapshot);
             } catch (RuntimeException e) {
                 log.debug("anti-entropy with {} failed: {}", peer.address(), e.toString());
             }
@@ -80,20 +101,27 @@ public class AntiEntropyService {
 
     /** Reconcile the shared keyspace with one peer. Package-private so tests can drive one round. */
     void syncWith(Node peer) {
-        long[] mine = localTree(peer).serialized();
+        syncWith(peer, storage.entries());
+    }
+
+    private void syncWith(Node peer, Map<String, Record> snapshot) {
+        Map<String, Record> shared = sharedRecords(peer, snapshot);
+        long[] mine = new MerkleTree(shared, BUCKETS).serialized();
         long[] theirs = digestTransport.merkleTree(peer, membership.self());
         if (mine.length != theirs.length) {
             return; // bucket-count mismatch (shouldn't happen with identical code) — skip
         }
         List<Integer> diffs = MerkleTree.differingBuckets(mine, theirs);
         if (diffs.isEmpty()) {
+            metrics.recordAntiEntropyRound(0, 0);
             return; // roots (and all subtrees) match — replicas are in sync
         }
-        Map<String, Record> mineRecs = recordsInBuckets(peer, diffs);
+        Map<String, Record> mineRecs = filterBuckets(shared, diffs);
         Map<String, Record> theirRecs = digestTransport.bucketRecords(peer, membership.self(), diffs);
 
         Set<String> keys = new HashSet<>(mineRecs.keySet());
         keys.addAll(theirRecs.keySet());
+        int repaired = 0;
         for (String key : keys) {
             Record mineRec = mineRecs.get(key);
             Record theirRec = theirRecs.get(key);
@@ -102,11 +130,14 @@ public class AntiEntropyService {
                     : LwwResolver.resolve(mineRec, theirRec);
             if (mineRec == null || !LwwResolver.sameVersion(mineRec, winner)) {
                 local.apply(key, winner); // pull: we were stale or missing
+                repaired++;
             }
             if (theirRec == null || !LwwResolver.sameVersion(theirRec, winner)) {
                 transport.write(peer, key, winner, List.of()); // push: they were stale or missing
+                repaired++;
             }
         }
+        metrics.recordAntiEntropyRound(diffs.size(), repaired);
         log.info("anti-entropy with {} reconciled {} keys across {} buckets", peer.address(), keys.size(), diffs.size());
     }
 
@@ -114,14 +145,18 @@ public class AntiEntropyService {
 
     /** This node's Merkle tree over the keys it shares with {@code peer}. */
     public MerkleTree localTree(Node peer) {
-        return new MerkleTree(sharedRecords(peer), BUCKETS);
+        return new MerkleTree(sharedRecords(peer, storage.entries()), BUCKETS);
     }
 
     /** This node's records in the given buckets, among the keys it shares with {@code peer}. */
     public Map<String, Record> recordsInBuckets(Node peer, List<Integer> buckets) {
+        return filterBuckets(sharedRecords(peer, storage.entries()), buckets);
+    }
+
+    private static Map<String, Record> filterBuckets(Map<String, Record> shared, List<Integer> buckets) {
         Set<Integer> want = new HashSet<>(buckets);
         Map<String, Record> out = new HashMap<>();
-        for (Map.Entry<String, Record> e : sharedRecords(peer).entrySet()) {
+        for (Map.Entry<String, Record> e : shared.entrySet()) {
             if (want.contains(MerkleTree.bucketOf(e.getKey(), BUCKETS))) {
                 out.put(e.getKey(), e.getValue());
             }
@@ -130,11 +165,11 @@ public class AntiEntropyService {
     }
 
     /** Keys whose preference list contains both this node and {@code peer} — the set they co-own. */
-    private Map<String, Record> sharedRecords(Node peer) {
+    private Map<String, Record> sharedRecords(Node peer, Map<String, Record> allEntries) {
         Node self = membership.self();
         HashRing ring = membership.ring();
         Map<String, Record> shared = new HashMap<>();
-        for (Map.Entry<String, Record> e : storage.entries().entrySet()) {
+        for (Map.Entry<String, Record> e : allEntries.entrySet()) {
             List<Node> pref = ring.preferenceList(e.getKey(), n);
             if (pref.contains(self) && pref.contains(peer)) {
                 shared.put(e.getKey(), e.getValue());

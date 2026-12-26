@@ -1,0 +1,21 @@
+{
+  "scenario" : "B_network_partition_antientropy_r1w1",
+  "timestamp" : "2026-12-26T11:16:15.418814Z",
+  "n" : 3,
+  "r" : 1,
+  "w" : 1,
+  "majorityWriteAvailabilityPct" : 100.0,
+  "minorityWriteAvailabilityPct" : 100.0,
+  "majorityReadsFresh" : "50/50",
+  "minorityReadOk" : 31,
+  "minorityRead503" : 0,
+  "minorityStaleReads" : 31,
+  "minorityStaleReadRatePct" : 100.0,
+  "preHealConvergencePct" : 11.0,
+  "preHealDivergedKeys" : 89,
+  "postHealConvergencePct" : 100.0,
+  "postHealDivergedKeys" : 0,
+  "antiEntropyConvergenceTimeMs" : 1111,
+  "antiEntropyBucketsSynced" : 215,
+  "antiEntropyKeysRepaired" : 223
+}

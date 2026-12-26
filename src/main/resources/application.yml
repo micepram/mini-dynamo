@@ -1,7 +1,19 @@
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    max-connections: 4096
+    accept-count: 512
 
 spring:
+  threads:
+    virtual:
+      enabled: true
+  task:
+    scheduling:
+      # Isolate GossipService heartbeats from AntiEntropyService & TombstoneGcService scans
+      # so full-store anti-entropy never starves failure detection.
+      pool:
+        size: 4
   mvc:
     formcontent:
       filter:
@@ -9,15 +21,33 @@ spring:
         # PUT/DELETE payloads (e.g. curl's default `-d`) reach the handler intact.
         enabled: false
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      node: ${NODE_ID:unknown}
+
 minidynamo:
   node-id: ${NODE_ID:}
+  advertise-host: ${ADVERTISE_HOST:}
+  data-dir: ${DATA_DIR:data}
   seeds: ${SEEDS:}
   n: ${MINIDYNAMO_N:3}
   r: ${MINIDYNAMO_R:2}
   w: ${MINIDYNAMO_W:2}
   vnodes: ${MINIDYNAMO_VNODES:128}
   storage-engine: ${STORAGE_ENGINE:rocksdb}
+  rocksdb-sync: ${ROCKSDB_SYNC:false}
+  allow-non-overlapping-quorum: ${ALLOW_NON_OVERLAPPING_QUORUM:false}
   gossip-interval-ms: ${GOSSIP_INTERVAL_MS:1000}
+  anti-entropy-interval-ms: ${ANTI_ENTROPY_INTERVAL_MS:1000}
   failure-timeout-ms: ${FAILURE_TIMEOUT_MS:5000}
   hint-retention-ms: ${HINT_RETENTION_MS:3600000}
   tombstone-gc-ms: ${TOMBSTONE_GC_MS:86400000}
+  chaos-enabled: ${CHAOS_ENABLED:false}

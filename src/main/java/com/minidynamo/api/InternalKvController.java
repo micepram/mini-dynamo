@@ -1,10 +1,12 @@
 package com.minidynamo.api;
 
 import com.minidynamo.failure.HintStore;
+import com.minidynamo.metrics.DynamoMetrics;
 import com.minidynamo.replication.LocalReplica;
 import com.minidynamo.replication.ReplicaWrite;
 import com.minidynamo.ring.Node;
 import com.minidynamo.versioning.Record;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,10 +26,17 @@ public class InternalKvController {
 
     private final LocalReplica replica;
     private final HintStore hints;
+    private final DynamoMetrics metrics;
 
     public InternalKvController(LocalReplica replica, HintStore hints) {
+        this(replica, hints, DynamoMetrics.noop());
+    }
+
+    @Autowired
+    public InternalKvController(LocalReplica replica, HintStore hints, DynamoMetrics metrics) {
         this.replica = replica;
         this.hints = hints;
+        this.metrics = metrics;
     }
 
     @PutMapping("/{key}")
@@ -36,6 +45,7 @@ public class InternalKvController {
         long now = System.currentTimeMillis();
         for (String intended : body.hintFor()) {
             hints.store(Node.parse(intended), key, body.record(), now);
+            metrics.incrementHintsStored();
         }
         return ResponseEntity.ok().build();
     }

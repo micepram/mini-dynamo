@@ -1,0 +1,14 @@
+{
+  "scenario" : "C_rolling_restart_rocksdb_durability",
+  "timestamp" : "2026-12-26T11:16:58.194547Z",
+  "clusterNodes" : 5,
+  "durableKeysWritten" : 500,
+  "durableKeysVerified" : 500,
+  "lostOrCorruptedKeys" : 0,
+  "dataLossPct" : 0.0,
+  "rollingRestartDurationMs" : 28492,
+  "liveTrafficOk" : 11451,
+  "liveTrafficFailed" : 0,
+  "liveAvailabilityPct" : 100.0,
+  "replicaConvergencePct" : 100.0
+}

@@ -1,0 +1,15 @@
+{
+  "scenario" : "D_straggler_jitter_r3w1",
+  "timestamp" : "2026-12-26T11:17:50.516084Z",
+  "n" : 3,
+  "r" : 3,
+  "w" : 1,
+  "injectedLatencyMs" : 60,
+  "injectedJitterMs" : 20,
+  "cleanP50Ms" : 11.959,
+  "cleanP95Ms" : 134.015,
+  "cleanP99Ms" : 307.967,
+  "degradedP50Ms" : 2.797,
+  "degradedP95Ms" : 81.791,
+  "degradedP99Ms" : 106.751
+}

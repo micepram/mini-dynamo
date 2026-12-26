@@ -25,7 +25,7 @@ public class ClusterMembership {
     private volatile long ringVersion = -1;
 
     public ClusterMembership(MembershipTable table, MiniDynamoProperties props) {
-        if (props.r() + props.w() <= props.n()) {
+        if (!props.allowNonOverlappingQuorum() && props.r() + props.w() <= props.n()) {
             throw new IllegalStateException(
                     "R+W must be > N for quorum overlap (R=" + props.r() + ", W=" + props.w() + ", N=" + props.n() + ")");
         }
@@ -33,8 +33,8 @@ public class ClusterMembership {
         this.vnodes = props.vnodes();
         rebuild();
         log.info(
-                "Cluster membership: self={} members={} N={} R={} W={} (R+W>N ⇒ quorums overlap)",
-                table.self().address(), table.nodes(), props.n(), props.r(), props.w());
+                "Cluster membership: self={} members={} N={} R={} W={} (overlap={})",
+                table.self().address(), table.nodes(), props.n(), props.r(), props.w(), props.r() + props.w() > props.n());
     }
 
     private synchronized void rebuild() {

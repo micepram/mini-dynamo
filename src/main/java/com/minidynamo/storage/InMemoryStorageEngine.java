@@ -36,4 +36,9 @@ public class InMemoryStorageEngine implements StorageEngine {
     public void remove(String key) {
         map.remove(key);
     }
+
+    @Override
+    public long keyCount() {
+        return map.size();
+    }
 }

@@ -1,0 +1,107 @@
+# Benchmark & chaos Docker Compose profiles for mini-dynamo.
+#
+# Usage:
+#   3-node RocksDB (persistent volumes):
+#     docker compose -f docker-compose.bench.yml --profile rocksdb3 up --build -d
+#   3-node In-Memory:
+#     docker compose -f docker-compose.bench.yml --profile inmem3 up --build -d
+#   5-node RocksDB (sloppy quorum + chaos-ready):
+#     docker compose -f docker-compose.bench.yml --profile rocksdb5 up --build -d
+
+x-common-env: &common-env
+  MINIDYNAMO_N: ${MINIDYNAMO_N:-3}
+  MINIDYNAMO_R: ${MINIDYNAMO_R:-2}
+  MINIDYNAMO_W: ${MINIDYNAMO_W:-2}
+  ALLOW_NON_OVERLAPPING_QUORUM: ${ALLOW_NON_OVERLAPPING_QUORUM:-false}
+  ROCKSDB_SYNC: ${ROCKSDB_SYNC:-false}
+  GOSSIP_INTERVAL_MS: ${GOSSIP_INTERVAL_MS:-1000}
+  ANTI_ENTROPY_INTERVAL_MS: ${ANTI_ENTROPY_INTERVAL_MS:-1000}
+  FAILURE_TIMEOUT_MS: ${FAILURE_TIMEOUT_MS:-5000}
+  CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
+  JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
+
+services:
+  # --- 3-node RocksDB cluster (persistent volumes) ---
+  node1:
+    build: .
+    profiles: ["rocksdb3", "rocksdb5"]
+    environment:
+      <<: *common-env
+      NODE_ID: node1
+      SEEDS: ${SEEDS:-node1:8080,node2:8080,node3:8080}
+      STORAGE_ENGINE: ${STORAGE_ENGINE:-rocksdb}
+      DATA_DIR: /data
+    volumes:
+      - node1_data:/data
+    ports:
+      - "8081:8080"
+
+  node2:
+    build: .
+    profiles: ["rocksdb3", "rocksdb5"]
+    environment:
+      <<: *common-env
+      NODE_ID: node2
+      SEEDS: ${SEEDS:-node1:8080,node2:8080,node3:8080}
+      STORAGE_ENGINE: ${STORAGE_ENGINE:-rocksdb}
+      DATA_DIR: /data
+    volumes:
+      - node2_data:/data
+    ports:
+      - "8082:8080"
+
+  node3:
+    build: .
+    profiles: ["rocksdb3", "rocksdb5"]
+    environment:
+      <<: *common-env
+      NODE_ID: node3
+      SEEDS: ${SEEDS:-node1:8080,node2:8080,node3:8080}
+      STORAGE_ENGINE: ${STORAGE_ENGINE:-rocksdb}
+      DATA_DIR: /data
+    volumes:
+      - node3_data:/data
+    ports:
+      - "8083:8080"
+
+  node4:
+    build: .
+    profiles: ["rocksdb5"]
+    environment:
+      <<: *common-env
+      NODE_ID: node4
+      SEEDS: ${SEEDS:-node1:8080,node2:8080,node3:8080,node4:8080,node5:8080}
+      STORAGE_ENGINE: ${STORAGE_ENGINE:-rocksdb}
+      DATA_DIR: /data
+    volumes:
+      - node4_data:/data
+    ports:
+      - "8084:8080"
+
+  node5:
+    build: .
+    profiles: ["rocksdb5"]
+    environment:
+      <<: *common-env
+      NODE_ID: node5
+      SEEDS: ${SEEDS:-node1:8080,node2:8080,node3:8080,node4:8080,node5:8080}
+      STORAGE_ENGINE: ${STORAGE_ENGINE:-rocksdb}
+      DATA_DIR: /data
+    volumes:
+      - node5_data:/data
+    ports:
+      - "8085:8080"
+
+  # --- Optional Toxiproxy sidecar for Docker-based network fault injection ---
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    profiles: ["chaos"]
+    ports:
+      - "8474:8474"
+
+volumes:
+  node1_data:
+  node2_data:
+  node3_data:
+  node4_data:
+  node5_data:

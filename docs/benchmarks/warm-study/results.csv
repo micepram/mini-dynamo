@@ -1,0 +1,9 @@
+phase,label,cluster_nodes,storage_engine,rocksdb_sync,n,r,w,workload,distribution,concurrency,keyspace,value_bytes,duration_sec,total_ops,ok_ops,not_found_ops,quorum_503_ops,error_ops,throughput_ops_sec,p50_ms,p95_ms,p99_ms,p999_ms,max_ms,mean_ms,read_p50_ms,read_p99_ms,write_p50_ms,write_p99_ms
+warm-study,inmem3_ycsba_c32,3,inmemory,false,3,2,2,ycsb-a,uniform,32,2000,256,12.007,64827,64827,0,0,0,5398.93,1.863,21.407,35.327,66.495,209.407,5.920,1.809,35.999,1.919,34.815
+warm-study,rocksdb3_ycsba_c32,3,rocksdb,false,3,2,2,ycsb-a,uniform,32,2000,256,12.009,73816,73816,0,0,0,6146.50,2.181,17.567,25.455,46.239,180.863,5.199,2.017,25.055,2.343,25.775
+warm-study,rocksdb3_sync_ycsba_c32,3,rocksdb,true,3,2,2,ycsb-a,uniform,32,2000,256,12.050,11008,11008,0,0,0,913.54,26.943,97.983,130.047,194.815,216.575,34.955,15.055,124.287,34.367,136.191
+warm-study,quorum_n3_r1_w1_c32,3,rocksdb,false,3,1,1,ycsb-a,uniform,32,2000,256,12.010,61110,61110,0,0,0,5088.11,2.529,22.159,37.599,99.519,169.727,6.279,2.407,36.927,2.651,38.175
+warm-study,quorum_n3_r3_w1_c32,3,rocksdb,false,3,3,1,ycsb-a,uniform,32,2000,256,12.006,55189,55189,0,0,0,4596.94,4.579,20.463,40.575,124.415,251.007,6.950,6.627,52.927,1.890,27.327
+warm-study,quorum_n3_r1_w3_c32,3,rocksdb,false,3,1,3,ycsb-a,uniform,32,2000,256,12.010,44536,44536,0,0,0,3708.37,4.843,25.823,70.655,208.255,365.311,8.613,2.415,36.095,7.379,102.207
+warm-study,rocksdb5_ycsba_c32,5,rocksdb,false,3,2,2,ycsb-a,uniform,32,2000,256,12.017,24781,24781,0,0,0,2062.21,6.187,62.527,98.687,189.055,280.063,15.490,5.955,93.823,6.431,102.015
+warm-study,rocksdb5_ycsba_c64,5,rocksdb,false,3,2,2,ycsb-a,uniform,64,2000,256,12.017,37213,37213,0,0,0,3096.58,11.327,77.951,116.095,188.159,512.255,20.638,11.071,116.095,11.599,116.095

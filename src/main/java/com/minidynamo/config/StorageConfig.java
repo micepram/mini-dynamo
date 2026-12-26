@@ -17,6 +17,6 @@ public class StorageConfig {
             return new InMemoryStorageEngine();
         }
         String node = props.nodeId() == null ? "node" : props.nodeId();
-        return new RocksDbStorageEngine(Path.of("data", node));
+        return new RocksDbStorageEngine(Path.of(props.dataDir(), node), props.rocksdbSync());
     }
 }

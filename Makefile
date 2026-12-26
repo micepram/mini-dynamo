@@ -4,7 +4,7 @@
 JDK21_BREW := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 export JAVA_HOME := $(shell [ -d $(JDK21_BREW) ] && echo $(JDK21_BREW) || /usr/libexec/java_home -v 21)
 
-.PHONY: build test up down kill-node demo
+.PHONY: build test up down kill-node demo demo-resilience bench bench-baseline bench-warm chaos charts
 
 build:
 	./gradlew build
@@ -28,3 +28,21 @@ demo:
 # Sloppy-quorum + hinted-handoff demo (kills and recovers a node)
 demo-resilience:
 	./scripts/resilience-demo.sh
+
+# Reproducible Java 21 HdrHistogram benchmark suites (3-node & 5-node local multi-JVM clusters)
+bench:
+	./scripts/run-benchmarks.sh optimized
+
+bench-baseline:
+	./scripts/run-benchmarks.sh baseline
+
+bench-warm:
+	./scripts/run-warm-study.sh
+
+# Automated Chaos & Jepsen-style Convergence Suite (5-node RocksDB cluster)
+chaos:
+	./scripts/run-chaos.sh
+
+# Regenerate all SVG charts in docs/benchmarks/ from saved CSV/JSON runs
+charts:
+	python3 bench/plot.py

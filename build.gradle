@@ -23,12 +23,39 @@ dependencyManagement {
     }
 }
 
+sourceSets {
+    bench {
+        java.srcDir 'bench/src'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.apache.httpcomponents.client5:httpclient5'
     implementation 'org.rocksdb:rocksdbjni:9.7.3'
+
+    benchImplementation 'org.hdrhistogram:HdrHistogram:2.2.2'
+    benchImplementation 'com.fasterxml.jackson.core:jackson-databind'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.testcontainers:junit-jupiter'
+}
+
+tasks.register('runBench', JavaExec) {
+    group = 'benchmark'
+    description = 'Runs the mini-dynamo Java 21 HdrHistogram benchmark harness'
+    classpath = sourceSets.bench.runtimeClasspath
+    mainClass = 'com.minidynamo.bench.BenchmarkRunner'
+}
+
+tasks.register('printBenchClasspath') {
+    doLast {
+        println sourceSets.bench.runtimeClasspath.asPath
+    }
 }
 
 tasks.named('test') {
